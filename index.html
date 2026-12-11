@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#FDF8F2">
+<title>Cozy Streak</title>
+<style>
+  :root { --bg:#FDF8F2; --card:#FFF; --txt:#3D352E; --mut:#8C7F73; --pill:#FAF3EB; --bdr:#F0E6DA; --acc:#E07A5F; --shd:#B85A40; --dn:#81B29A; --dnsh:#5E8C76; }
+  body.night { --bg:#181512; --card:#231F1B; --txt:#F2EAE1; --mut:#A39689; --pill:#2E2924; --bdr:#36302A; --acc:#D96B4F; --shd:#99432E; --dn:#5C8D76; --dnsh:#3F6654; }
+  body.regret { --bg:#08080A; --card:#101114; --txt:#7C8089; --mut:#484B52; --pill:#16181D; --bdr:#1E2026; --acc:#383B42; --shd:#1E2024; --dn:#2C3038; --dnsh:#191B20; }
+  * { -webkit-tap-highlight-color:transparent; box-sizing:border-box; user-select:none; -webkit-user-select:none; }
+  body { background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,sans-serif; display:flex; justify-content:center; align-items:center; min-height:100dvh; margin:0; padding:16px; transition:background .6s, color .6s; overflow:hidden; }
+  .card { background:var(--card); padding:24px 20px; border-radius:30px; text-align:center; width:100%; max-width:365px; box-shadow:0 16px 32px rgba(0,0,0,.15); border:2px solid var(--bdr); transition:all .6s; position:relative; z-index:1; }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; min-height:30px; gap:5px; }
+  .pbtn { background:var(--pill); color:var(--mut); border:1px solid var(--bdr); padding:6px 10px; border-radius:14px; font-size:.73rem; font-weight:700; cursor:pointer; }
+  .shield { background:var(--pill); color:var(--acc); border:1px solid var(--bdr); padding:6px 10px; border-radius:14px; font-size:.73rem; font-weight:800; }
+  #goal { width:92%; background:var(--pill); padding:10px 12px; border-radius:12px; text-align:center; font-weight:600; font-size:.96rem; color:var(--txt); margin:0 auto 10px auto; pointer-events:none; }
+  #badge { display:inline-block; background:var(--pill); color:var(--acc); font-size:.75rem; font-weight:700; padding:4px 12px; border-radius:20px; margin-bottom:4px; pointer-events:none; }
+  #icon { font-size:3rem; transition:transform .3s; display:block; min-height:42px; pointer-events:none; }
+  #count { font-size:4.4rem; font-weight:800; line-height:1.05; font-family:Georgia,serif; pointer-events:none; }
+  .sub { color:var(--mut); font-weight:600; font-size:.88rem; margin-bottom:12px; pointer-events:none; }
+  .tbox { background:var(--pill); padding:8px 12px; border-radius:12px; margin-bottom:16px; font-size:.8rem; color:var(--mut); font-weight:600; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
+  button#btn { width:146px; height:146px; border-radius:50%; border:none; background:var(--acc); color:#FFF; font-size:1.05rem; font-weight:700; cursor:pointer; box-shadow:0 8px 0 var(--shd); transition:all .2s; line-height:1.3; touch-action:manipulation; }
+  button#btn.tiny { width:90px; height:90px; font-size:.8rem; box-shadow:0 4px 0 var(--shd); color:#9FA4B0; }
+  button#btn:active:not(:disabled) { transform:translateY(5px); box-shadow:0 2px 0 var(--shd); }
+  button#btn.done { background:var(--dn); box-shadow:0 4px 0 var(--dnsh); transform:translateY(4px); cursor:default; }
+  #gradBox { display:none; gap:8px; justify-content:center; margin-top:14px; }
+  .gbtn { border:none; padding:9px 13px; border-radius:12px; font-size:.8rem; font-weight:700; cursor:pointer; }
+  #msg { color:var(--mut); font-size:.88rem; margin-top:14px; min-height:40px; line-height:1.4; font-style:italic; pointer-events:none; }
+  .best { margin-top:12px; padding-top:10px; border-top:1px solid var(--bdr); font-size:.8rem; color:var(--mut); font-weight:600; pointer-events:none; }
+  #hof { font-size:.75rem; color:var(--acc); font-weight:700; margin-top:4px; }
+  #devT { position:fixed; bottom:12px; left:12px; background:var(--pill); color:var(--mut); border:1px solid var(--bdr); border-radius:8px; padding:5px 9px; font-size:.72rem; font-weight:600; cursor:pointer; z-index:50; }
+  #devP { display:none; position:fixed; bottom:46px; left:12px; background:#1E1B18; color:#FDF8F2; padding:10px; border-radius:14px; width:245px; box-shadow:0 10px 25px rgba(0,0,0,.45); font-size:.74rem; z-index:99; max-height:78dvh; overflow-y:auto; }
+  .dgrid { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:4px 0; }
+  .dbtn { width:100%; background:#38312B; color:#FFF; border:none; padding:7px 6px; border-radius:7px; margin-bottom:4px; cursor:pointer; font-weight:600; text-align:left; font-size:.71rem; }
+  .dbtn.red { background:#7A2E22; }
+  #modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.68); justify-content:center; align-items:center; z-index:200; padding:16px; }
+  .mbox { background:var(--card); color:var(--txt); padding:26px 22px; border-radius:28px; text-align:center; max-width:325px; width:100%; border:2px solid var(--acc); box-shadow:0 20px 50px rgba(0,0,0,.4); animation:pop .35s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes pop { from { transform:scale(.7); opacity:0; } to { transform:scale(1); opacity:1; } }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:190; }
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="card">
+  <div class="top">
+    <button class="pbtn" id="hBtn">✏️ Habit</button>
+    <button class="pbtn" id="tBtn">🎯 Goal</button>
+    <span class="shield" id="shdBox">🛡️ 0</span>
+    <button class="pbtn" id="nBtn">🌙 Night</button>
+  </div>
+  <div id="goal">🌱 Staying Strong Today</div>
+  <div id="badge">Starting Spark</div>
+  <div id="icon">🕯️</div>
+  <div id="count">0</div>
+  <div class="sub" id="lbl">days strong</div>
+  <div class="tbox" id="tBox"><span id="tTxt">Next: 5d · 🌿</span><span id="dLeft">5d left</span></div>
+  <button id="btn">✨<br>I Did It Today</button>
+  <div id="gradBox">
+    <button class="gbtn" id="keepBtn" style="background:var(--acc);color:#FFF">🔥 Keep Going</button>
+    <button class="gbtn" id="newBtn" style="background:var(--pill);color:var(--txt);border:1px solid var(--bdr)">🌱 Start New Habit</button>
+  </div>
+  <p id="msg">"Every big change begins with one quiet promise to yourself."</p>
+  <div class="best">Personal Best: <span id="best">0</span> days<div id="hof"></div></div>
+</div>
+<div id="modal"><div class="mbox">
+  <div id="mIcon" style="font-size:3.5rem;margin-bottom:8px">🥳</div>
+  <h3 id="mTitle" style="margin:0 0 8px">Milestone Reached!</h3>
+  <p id="mText" style="font-size:.88rem;color:var(--mut);line-height:1.45;margin-bottom:16px"></p>
+  <div id="mBtns" style="display:flex;gap:8px;justify-content:center"></div>
+</div></div>
+<button id="devT">🛠️ Dev</button>
+<div id="devP">
+  <div style="display:flex;justify-content:space-between;color:#F2CC8F;font-weight:700;margin-bottom:6px"><span>Dev Mode</span><span id="cDev" style="cursor:pointer">✕</span></div>
+  <button class="dbtn" id="sNext">⏭️ Simulate Next Day</button>
+  <button class="dbtn" id="aOne">➕ +1 Streak (Instant)</button>
+  <div class="dgrid">
+    <button class="dbtn" data-j="5">🌿 5d</button><button class="dbtn" data-j="7">🌸 7d</button>
+    <button class="dbtn" data-j="10">🏆 10d</button><button class="dbtn" data-j="15">💎 15d</button>
+    <button class="dbtn" data-j="20">🔥 20d</button><button class="dbtn" data-j="30">👑 30d</button>
+    <button class="dbtn" data-j="40">🎉 40d</button><button class="dbtn" data-j="50">⭐ 50d (+1🛡️)</button>
+    <button class="dbtn" data-j="70">🏅 70d</button><button class="dbtn" data-j="100">🥇 100d (+2🛡️)</button>
+    <button class="dbtn" data-j="150">🥳 150d (+5🛡️)</button><button class="dbtn" data-j="200">👏 200d</button>
+    <button class="dbtn" data-j="205">🔥 205d (Post-200)</button><button class="dbtn" id="testGoal">🎁 Test Goal Win</button>
+  </div>
+  <button class="dbtn" id="addEx">🛡️ +1 Free Exemption</button>
+  <button class="dbtn red" id="sFail">💔 Simulate 1 Missed Day</button>
+  <button class="dbtn" id="rst">🔄 Clean Reset All</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const dayStr = off => new Date(Date.now() + off*864e5).toLocaleDateString('en-CA');
+const today = dayStr(0), yest = dayStr(-1);
+const ms = new Array(5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200);
+let d = JSON.parse(localStorage.getItem('cozyV10')) || { s:0, b:0, last:null, g:"🌱 Staying Strong Today", tgt:5, customTgt:false, night:false, reg:0, lost:0, ex:0, hof:0 };
+$('goal').textContent = d.g;
+const save = () => localStorage.setItem('cozyV10', JSON.stringify(d));
+
+function beep(t) {
+  const c = new (window.AudioContext||window.webkitAudioContext)();
+  if (c.state === 'suspended') c.resume();
+  const now = c.currentTime;
+  if (t==='fail' || t==='reg') {
+    const n = t==='fail' ? new Array(196,174,146) : new Array(220,246);
+    n.forEach((f,i) => {
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, now + i*0.12);
+      g.gain.setValueAtTime(0.16, now + i*0.12); g.gain.exponentialRampToValueAtTime(0.001, now + i*0.12 + 1);
+      o.connect(g); g.connect(c.destination); o.start(now + i*0.12); o.stop(now + i*0.12 + 1);
+    });
+    return;
+  }
+  const ck = c.createOscillator(), cg = c.createGain();
+  ck.type = 'triangle'; ck.frequency.setValueAtTime(150, now); ck.frequency.exponentialRampToValueAtTime(45, now+0.05);
+  cg.gain.setValueAtTime(0.3, now); cg.gain.exponentialRampToValueAtTime(0.001, now+0.05);
+  ck.connect(cg); cg.connect(c.destination); ck.start(now); ck.stop(now+0.06);
+
+  const notes = t==='shield' ? new Array(440,554.37,659.25) : t==='win' ? new Array(349.23,440,523.25,659.25,783.99,1046.5,1318.5) : new Array(349.23,440,523.25,659.25,783.99);
+  notes.forEach((f,i) => {
+    const st = now + 0.04 + i*0.075;
+    const o = c.createOscillator(), ov = c.createOscillator(), g = c.createGain(), ovg = c.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, st);
+    ov.type = 'triangle'; ov.frequency.setValueAtTime(f*2, st);
+    g.gain.setValueAtTime(0.001, st); g.gain.linearRampToValueAtTime(0.17, st+0.02); g.gain.exponentialRampToValueAtTime(0.0008, st+1.6);
+    ovg.gain.setValueAtTime(0.001, st); ovg.gain.linearRampToValueAtTime(0.03, st+0.01); ovg.gain.exponentialRampToValueAtTime(0.0001, st+0.35);
+    o.connect(g); ov.connect(ovg); ovg.connect(g); g.connect(c.destination);
+    o.start(st); ov.start(st); o.stop(st+1.6); ov.stop(st+0.4);
+  });
+}
+
+function boom() {
+  const cv = $('confetti'), cx = cv.getContext('2d');
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = new Array('#E07A5F','#81B29A','#F2CC8F','#F4A261','#FFD166');
+  const pts = Array.from({length:95}, () => ({ x:cv.width/2, y:cv.height*.5, vx:(Math.random()-.5)*16, vy:(Math.random()-1)*16-3, s:Math.random()*8+5, c:cols[Math.floor(Math.random()*5)], r:Math.random()*360 }));
+  (function loop() {
+    cx.clearRect(0,0,cv.width,cv.height); let on = false;
+    pts.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=.35; p.r+=6; if(p.y<cv.height+20){ on=true; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r*Math.PI/180); cx.fillStyle=p.c; cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6); cx.restore(); } });
+    if(on) requestAnimationFrame(loop); else cx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function startNewHabit() {
+  $('modal').style.display = 'none';
+  d.hof++; d.s = 0; d.last = null; d.tgt = 5; d.customTgt = false; d.reg = 0;
+  const nextHabit = prompt("🏆 Habit Conquered! Added to your Hall of Fame.\nWhat new habit do you want to focus on next?", "🌿 New Daily Focus");
+  if (nextHabit && nextHabit.trim()) d.g = nextHabit.trim();
+  $('goal').textContent = d.g;
+  save(); render();
+  $('msg').textContent = '"A fresh chapter begins—with all your shields and strength intact."';
+}
+
+function showPopup(icon, title, text, isGrad = false) {
+  $('mIcon').textContent = icon; $('mTitle').textContent = title; $('mText').textContent = text;
+  const box = $('mBtns'); box.innerHTML = '';
+  if (isGrad) {
+    const b1 = document.createElement('button'); b1.className = 'pbtn'; b1.style = 'background:var(--acc);color:#FFF;padding:9px 14px;font-size:.82rem'; b1.textContent = '🔥 Keep Going';
+    b1.onclick = () => $('modal').style.display = 'none';
+    const b2 = document.createElement('button'); b2.className = 'pbtn'; b2.style = 'padding:9px 14px;font-size:.82rem'; b2.textContent = '🌱 Start New Habit';
+    b2.onclick = startNewHabit;
+    box.append(b1, b2);
+  } else {
+    const b1 = document.createElement('button'); b1.className = 'pbtn'; b1.style = 'background:var(--acc);color:#FFF;padding:9px 22px;font-size:.84rem'; b1.textContent = 'Claim & Continue';
+    b1.onclick = () => $('modal').style.display = 'none';
+    box.append(b1);
+  }
+  $('modal').style.display = 'flex'; boom();
+}
+
+function handleMissedDays(missedCount) {
+  if (d.ex >= missedCount) {
+    d.ex -= missedCount; d.last = yest; save(); beep('shield');
+    $('msg').textContent = `🛡️ Exemption Shield used! Protected your ${d.s}-day streak (${d.ex} shield${d.ex===1?'':'s'} carried forward).`;
+    render(); return;
+  }
+  d.ex = 0; d.lost = d.s; d.s = 0; d.last = null; d.reg = 3; save(); beep('fail');
+  $('msg').textContent = `Streak lost (${d.lost} days gone). Earn your light back over the next 3 days.`;
+  render();
+}
+
+if (d.last && d.last !== today && d.last !== yest && d.s > 0) {
+  const diffDays = Math.round((new Date(today) - new Date(d.last)) / 864e5) - 1;
+  handleMissedDays(Math.max(1, diffDays));
+}
+
+function tier(s) {
+  if (d.customTgt && s === d.tgt) return ["🎁","🎀","🎁",`Custom Goal (${d.tgt}d) Complete!`];
+  if (s > 200)  return ["🔥","🔥","🔥","200+ Days · Eternal Flame"];
+  if (s === 200) return ["👏","👏","👏","200 Days · Standing Ovation"];
+  if (s >= 150) return ["🥳","🎊","🥳","150+ Days · Grand Master"];
+  if (s >= 100) return ["🥇","🏆","🥇","100+ Days · Century Legend"];
+  if (s >= 70)  return ["🏅","🎖️","🏅","70+ Days · Iron Will"];
+  if (s >= 50)  return ["⭐","🌠","⭐","50+ Days · Golden Standard"];
+  if (s >= 40)  return ["🎉","🎊","🎉","40+ Days · Unstoppable Spirit"];
+  if (s >= 30)  return ["👑","🌳","👑","30+ Days · Master of Self"];
+  if (s >= 20)  return ["🔥","⚡","🔥","20+ Days · Unstoppable Force"];
+  if (s >= 15)  return ["💎","💠","💎","15+ Days · Solid Discipline"];
+  if (s >= 10)  return ["🏆","🌟","🏆","10+ Days · Double Digits"];
+  if (s >= 7)   return ["🌸","💐","🌸","7+ Days · Full Week Won"];
+  if (s >= 5)   return ["🌿","🍀","🌿","5+ Days · Taking Root"];
+  if (s >= 1)   return ["🔥","✓","✨","Flame Lit · Keep Going"];
+  return ["🕯️","✓","✨","Starting Spark"];
+}
+
+function render() {
+  const inReg = d.reg > 0;
+  document.body.className = inReg ? 'regret' : (d.night ? 'night' : '');
+  $('hBtn').style.display = inReg ? 'none' : 'inline-block';
+  $('nBtn').style.display = inReg ? 'none' : 'inline-block';
+  $('tBtn').style.display = inReg ? 'none' : 'inline-block';
+  $('shdBox').style.display = inReg ? 'none' : 'inline-block';
+  $('tBox').style.display = inReg ? 'none' : 'flex';
+  $('gradBox').style.display = (!inReg && (d.s === 150 || d.s === 200)) ? 'flex' : 'none';
+  $('shdBox').textContent = `🛡️ ${d.ex}`;
+  $('nBtn').textContent = d.night ? '☀️ Light' : '🌙 Night';
+  $('goal').textContent = d.g;
+  $('count').textContent = d.s; $('best').textContent = d.b;
+  $('lbl').textContent = d.s===1 ? 'day' : 'days';
+  $('hof').textContent = d.hof > 0 ? `🏛️ Habits Conquered: ${d.hof}` : '';
+
+  const b = $('btn'); b.className = '';
+  if (inReg) {
+    $('icon').style.display = 'none';
+    $('badge').textContent = `Probation · ${d.reg} day${d.reg>1?'s':''} left in the dark`;
+    if (d.s === 0 && d.last !== today) b.classList.add('tiny');
+    if (d.last === today) { b.classList.add('done'); b.disabled = true; b.innerHTML = 'Done'; }
+    else { b.disabled = false; b.innerHTML = 'Rebuild'; }
+    return;
+  }
+
+  $('icon').style.display = 'block';
+  const nxt = ms.find(m => m > d.s);
+  if (d.customTgt && d.s < d.tgt) {
+    $('tTxt').textContent = `🎁 Personal Goal: ${d.tgt}d`; $('dLeft').textContent = `${d.tgt-d.s}d left`;
+  } else if (nxt) {
+    const hint = nxt <= 7 ? (nxt===5 ? '🌿' : '🌸') : '🔒 ❓';
+    $('tTxt').textContent = `Next Milestone (${nxt}d): ${hint}`; $('dLeft').textContent = `${nxt-d.s}d left`;
+  } else {
+    $('tTxt').textContent = `🔥 Eternal Flame Mode`; $('dLeft').textContent = `Beyond 200d`;
+  }
+
+  const [top, dn, rdy, bdg] = tier(d.s);
+  $('icon').textContent = top; $('badge').textContent = bdg;
+  if (d.last===today) { b.classList.add('done'); b.disabled=true; b.innerHTML=`${dn}<br>Done Today`; }
+  else { b.disabled=false; b.innerHTML=`${rdy}<br>I Did It Today`; }
+}
+
+function checkIn() {
+  d.s++; d.last = today;
+  if (d.s > d.b) d.b = d.s;
+  if (d.reg > 0) {
+    d.reg--; save();
+    if (d.reg === 0) { beep('win'); $('msg').textContent = '"You endured 3 days in the dark. Your warmth and commitment are restored."'; }
+    else { beep('reg'); $('msg').textContent = ''; }
+    render(); return;
+  }
+
+  const hitCustomGoal = (d.customTgt && d.s === d.tgt);
+  if (d.s === 200) {
+    showPopup("👏", "200 Days · Standing Ovation!", "Two hundred days of pure mastery! Do you want to keep pushing the eternal flame or retire this habit and start a new one?", true);
+  } else if (d.s === 150) {
+    d.ex += 5;
+    showPopup("🥳", "150 Days · Habit Conquered!", `You earned +5 Exemption Shields (Total: ${d.ex} 🛡️)! Choose below: keep counting forward or start a fresh habit.`, true);
+  } else if (d.s === 100) {
+    d.ex += 2;
+    showPopup("🥇", "100-Day Century Legend!", `Mystery unlocked: Gold Medal + 2 Exemption Shields (Total: ${d.ex} 🛡️)!`);
+  } else if (d.s === 50) {
+    d.ex += 1;
+    showPopup("⭐", "50 Days · Golden Standard!", `Mystery unlocked: Gold Star + 1 Exemption Shield (Total: ${d.ex} 🛡️)!`);
+  } else if (hitCustomGoal) {
+    showPopup("🎁", `${d.tgt}-Day Personal Goal Unlocked!`, `You set your own commitment of ${d.tgt} days and kept your word!`);
+  } else if (d.s === 70) showPopup("🏅", "70 Days · Iron Will!", "Mystery unlocked: Medal of Honor!");
+  else if (d.s === 40) showPopup("🎉", "40 Days · Celebration!", "Mystery unlocked: Party Celebration!");
+  else if (d.s === 30) showPopup("👑", "30 Days · Crown Earned!", "Mystery unlocked: Royal Crown!");
+
+  if (d.s > d.tgt) { d.customTgt = false; d.tgt = ms.find(m => m > d.s) || d.s + 50; }
+  save(); beep((ms.includes(d.s) || hitCustomGoal) ? 'win' : 'ok');
+  $('icon').style.transform = 'scale(1.4)'; setTimeout(()=>$('icon').style.transform='scale(1)', 300);
+
+  const w = { 5:'"🌿 5 Days! Your habit is taking root."', 7:'"🌸 7 Days! A full week of strength."', 10:'"🏆 10 Days! Mystery unlocked: Trophy!"', 15:'"💎 15 Days! Mystery unlocked: Diamond!"', 20:'"🔥 20 Days! Mystery unlocked: Blazing Fire!"', 30:'"👑 30 Days! Crown unlocked."', 40:'"🎉 40 Days! Celebrating your strength."', 50:'"⭐ 50 Days! +1 Exemption Shield earned!"', 70:'"🏅 70 Days! Medal of honor."', 100:'"🥇 100 Days! +2 Exemption Shields earned!"', 150:'"🥳 150 Days! +5 Exemption Shields earned!"', 200:'"👏 200 Days! Standing ovation!"' };
+  $('msg').textContent = hitCustomGoal ? `"🎁 You kept your ${d.tgt}-day personal commitment!"` : (w[d.s] || (d.s > 200 ? '"🔥 Eternal flame burning bright. Keep going!"' : '"Quiet progress is still progress. Rest easy tonight."'));
+  render();
+}
+
+$('hBtn').onclick = () => {
+  const name = prompt("Name the habit you are conquering:", d.g);
+  if (name && name.trim()) { d.g = name.trim(); save(); render(); }
+};
+$('keepBtn').onclick = () => { $('msg').textContent = '"🔥 You chose to keep pushing! Every day from here is pure mastery."'; };
+$('newBtn').onclick = startNewHabit;
+$('tBtn').onclick = () => {
+  const v = parseInt(prompt(`Choose your personal commitment in days (must be > ${d.s}):`, d.tgt));
+  if (v && v > d.s) { d.tgt = v; d.customTgt = true; save(); render(); }
+};
+$('nBtn').onclick = () => { d.night = !d.night; save(); render(); };
+$('btn').onclick = () => { if (d.last!==today) checkIn(); };
+
+let ok = false;
+$('devT').onclick = () => { if (!ok) { if (prompt('Enter Developer Password:')==='190506') { ok=true; $('devP').style.display='block'; } } else $('devP').style.display = $('devP').style.display==='block' ? 'none' : 'block'; };
+$('cDev').onclick = () => $('devP').style.display='none';
+$('sNext').onclick = () => { d.last=yest; save(); render(); if(d.reg===0) $('msg').textContent='"⏭️ Next day simulated. Button unlocked!"'; };
+$('aOne').onclick = () => checkIn();
+document.querySelectorAll('[data-j]').forEach(el => el.onclick = () => { d.reg = 0; d.customTgt = false; d.s = +el.dataset.j - 1; checkIn(); });
+$('testGoal').onclick = () => { d.reg = 0; d.s = 11; d.tgt = 12; d.customTgt = true; checkIn(); };
+$('addEx').onclick = () => { d.ex++; save(); render(); $('msg').textContent=`"🛡️ Added 1 Exemption Shield (Total: ${d.ex})."`; };
+$('sFail').onclick = () => handleMissedDays(1);
+$('rst').onclick = () => { d={s:0,b:0,last:null,g:"🌱 Staying Strong Today",tgt:5,customTgt:false,night:d.night,reg:0,lost:0,ex:0,hof:0}; save(); render(); $('msg').textContent='"Every big change begins with one quiet promise to yourself."'; };
+render();
+</script>
+</body>
+</html>
